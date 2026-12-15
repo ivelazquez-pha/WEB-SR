@@ -1,0 +1,58 @@
+---
+// Layout propio y sobrio para /reportes (sin Header/Footer ni SEO del sitio). Solo uso interno vía túnel SSH.
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>{title} | Reportes Salud Renal</title>
+  </head>
+  <body>
+    <header class="top"><a href="/reportes">Reportes de consultas</a><span>Solo lectura</span></header>
+    <main><slot /></main>
+  </body>
+</html>
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; background: #f4f6f8; }
+  .top { display: flex; justify-content: space-between; align-items: center; background: #0f3d5e; color: #fff; padding: 12px 24px; }
+  .top a { color: #fff; font-weight: 600; font-size: 16px; text-decoration: none; }
+  .top span { font-size: 12px; opacity: .8; }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 48px; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  a { color: #0b5cab; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid #d9e0e6; border-radius: 6px; padding: 10px 16px; min-width: 130px; }
+  .card b { display: block; font-size: 22px; }
+  .card small { color: #52606d; }
+  .card.warn b { color: #b42318; }
+  form.filtros { background: #fff; border: 1px solid #d9e0e6; border-radius: 6px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+  form.filtros label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #52606d; }
+  form.filtros input, form.filtros select { font: inherit; padding: 6px 8px; border: 1px solid #b8c2cc; border-radius: 4px; background: #fff; color: #1f2933; min-width: 130px; }
+  .btn { display: inline-block; font: inherit; padding: 7px 14px; border-radius: 4px; border: 1px solid #0b5cab; background: #0b5cab; color: #fff; text-decoration: none; cursor: pointer; }
+  .btn.sec { background: #fff; color: #0b5cab; }
+  .btn.ok { background: #1b7f4b; border-color: #1b7f4b; }
+  .barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .tabla-wrap { overflow-x: auto; background: #fff; border: 1px solid #d9e0e6; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e4e9ee; vertical-align: top; }
+  th { background: #eef2f5; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #52606d; white-space: nowrap; }
+  tr:hover td { background: #f8fafb; }
+  td.nw { white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; border: 1px solid transparent; }
+  .tag.contacto { background: #e0f0ff; color: #0b4a8a; }
+  .tag.trabajo { background: #efe6fb; color: #5a2a97; }
+  .tag.enviado { background: #dcf5e7; color: #14653a; }
+  .tag.error { background: #fde4e1; color: #b42318; }
+  .tag.pendiente, .tag.no_configurado { background: #fff3d1; color: #8a5a00; }
+  .pag { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 16px; }
+  .vacio { padding: 32px; text-align: center; color: #52606d; }
+  dl.det { background: #fff; border: 1px solid #d9e0e6; border-radius: 6px; padding: 8px 20px; display: grid; grid-template-columns: 200px 1fr; margin: 0 0 16px; }
+  dl.det dt { color: #52606d; padding: 9px 0; border-bottom: 1px solid #e4e9ee; }
+  dl.det dd { margin: 0; padding: 9px 0; border-bottom: 1px solid #e4e9ee; word-break: break-word; }
+  pre.msg { white-space: pre-wrap; margin: 0; font: inherit; }
+</style>

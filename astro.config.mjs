@@ -46,7 +46,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Solo páginas públicas e indexables
-      filter: (page) => !/\/(404|enviado|api)(\/|$)/.test(page),
+      filter: (page) => !/\/(404|enviado|api|reportes)(\/|$)/.test(page),
       serialize(item) {
         const home = item.url === `${SITE}/`;
         return { ...item, lastmod: new Date().toISOString(), changefreq: home ? 'weekly' : 'monthly', priority: home ? 1.0 : 0.8 };

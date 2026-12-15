@@ -1,0 +1,47 @@
+---
+import Reportes from '../../layouts/Reportes.astro';
+import { guardiaLocal, respuesta404 } from '../../lib/server/soloLocal';
+import { CABECERAS_BASE, ESTADO_TXT, TIPO_TXT, fechaAr, origenLegible, parseId, porId, rutaCvSegura } from '../../lib/server/reportes';
+
+export const prerender = false;
+
+const bloqueo = guardiaLocal(Astro);
+if (bloqueo) return bloqueo;
+if (Astro.request.method !== 'GET' && Astro.request.method !== 'HEAD') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', ...CABECERAS_BASE } });
+}
+const id = parseId(Astro.params.id);
+const c = id ? porId(id) : null;
+if (!c) return respuesta404();
+for (const [k, v] of Object.entries(CABECERAS_BASE)) Astro.response.headers.set(k, v);
+
+const cvDisponible = Boolean(c.cv_path) && rutaCvSegura(c.cv_path) !== null;
+const kb = c.cv_bytes ? (c.cv_bytes >= 1048576 ? (c.cv_bytes / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(c.cv_bytes / 1024)) + ' KB') : '';
+---
+<Reportes title={`Consulta #${c.id}`}>
+  <p><a href="/reportes">« Volver al listado</a></p>
+  <h1>Consulta #{c.id}</h1>
+  <dl class="det">
+    <dt>Fecha (hora Argentina)</dt><dd>{fechaAr(c.created_at, true)}</dd>
+    <dt>Tipo</dt><dd><span class={`tag ${c.tipo}`}>{TIPO_TXT[c.tipo] ?? c.tipo}</span></dd>
+    <dt>Página de origen</dt><dd>{origenLegible(c.origen)} <small>({c.origen ?? '—'})</small></dd>
+    <dt>Nombre</dt><dd>{c.nombre}</dd>
+    <dt>Email</dt><dd>{c.email}</dd>
+    <dt>Teléfono</dt><dd>{c.telefono}</dd>
+    <dt>Mensaje</dt><dd>{c.mensaje ? <pre class="msg">{c.mensaje}</pre> : '—'}</dd>
+    <dt>Estado del mail</dt><dd><span class={`tag ${c.mail_estado}`}>{ESTADO_TXT[c.mail_estado] ?? c.mail_estado}</span></dd>
+    <dt>Mail enviado</dt><dd>{c.mail_enviado_at ? fechaAr(c.mail_enviado_at, true) : '—'}</dd>
+    <dt>Error del mail</dt><dd>{c.mail_error ? <pre class="msg">{c.mail_error}</pre> : '—'}</dd>
+    <dt>CV</dt>
+    <dd>
+      {c.cv_path ? (
+        <>
+          {c.cv_nombre_original ?? 'cv'}{kb ? ` (${kb})` : ''}
+          {cvDisponible ? <> · <a class="btn sec" href={`/reportes/cv/${c.id}`}>Descargar CV</a></> : <> · <em>archivo no disponible</em></>}
+        </>
+      ) : '—'}
+    </dd>
+    <dt>IP</dt><dd>{c.ip ?? '—'}</dd>
+    <dt>User agent</dt><dd>{c.user_agent ?? '—'}</dd>
+  </dl>
+</Reportes>

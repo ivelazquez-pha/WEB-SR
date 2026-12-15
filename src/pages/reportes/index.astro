@@ -1,0 +1,105 @@
+---
+import Reportes from '../../layouts/Reportes.astro';
+import { guardiaLocal, respuesta404 } from '../../lib/server/soloLocal';
+import { CABECERAS_BASE, ESTADOS, ESTADO_TXT, TIPOS, TIPO_TXT, contadores, fechaAr, leerFiltros, listar, origenLegible, origenesDistintos } from '../../lib/server/reportes';
+
+export const prerender = false;
+
+const bloqueo = guardiaLocal(Astro);
+if (bloqueo) return bloqueo;
+if (Astro.request.method !== 'GET' && Astro.request.method !== 'HEAD') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', ...CABECERAS_BASE } });
+}
+for (const [k, v] of Object.entries(CABECERAS_BASE)) Astro.response.headers.set(k, v);
+
+const sp = Astro.url.searchParams;
+const f = leerFiltros(sp);
+const pagina = Math.max(1, parseInt(sp.get('pagina') ?? '1', 10) || 1);
+const { filas, total, paginas, pagina: actual } = listar(f, pagina);
+const cont = contadores();
+const origenes = origenesDistintos();
+
+const base = new URLSearchParams();
+for (const [k, v] of Object.entries(f)) if (v) base.set(k, v);
+const qs = base.toString();
+const exportar = '/reportes/exportar' + (qs ? '?' + qs : '');
+const enlacePag = (n: number) => { const p = new URLSearchParams(base); p.set('pagina', String(n)); return '/reportes?' + p.toString(); };
+const hayFiltros = qs !== '';
+---
+<Reportes title="Consultas">
+  <h1>Consultas recibidas</h1>
+  <div class="cards">
+    <div class="card"><b>{cont.total}</b><small>Total</small></div>
+    <div class="card"><b>{cont.contacto}</b><small>Contacto</small></div>
+    <div class="card"><b>{cont.trabajo}</b><small>Trabajo</small></div>
+    <div class={`card${cont.error ? ' warn' : ''}`}><b>{cont.error}</b><small>Con error de mail</small></div>
+  </div>
+
+  <form class="filtros" method="get" action="/reportes">
+    <label>Buscar
+      <input type="search" name="q" value={f.q} placeholder="Nombre, email, teléfono, mensaje" maxlength="100" />
+    </label>
+    <label>Tipo
+      <select name="tipo">
+        <option value="">Todos</option>
+        {TIPOS.map((t) => <option value={t} selected={f.tipo === t}>{TIPO_TXT[t]}</option>)}
+      </select>
+    </label>
+    <label>Página de origen
+      <select name="origen">
+        <option value="">Todas</option>
+        {origenes.map((o) => <option value={o} selected={f.origen === o}>{origenLegible(o)} ({o})</option>)}
+      </select>
+    </label>
+    <label>Estado del mail
+      <select name="mail_estado">
+        <option value="">Todos</option>
+        {ESTADOS.map((e) => <option value={e} selected={f.mail_estado === e}>{ESTADO_TXT[e]}</option>)}
+      </select>
+    </label>
+    <label>Desde <input type="date" name="desde" value={f.desde} /></label>
+    <label>Hasta <input type="date" name="hasta" value={f.hasta} /></label>
+    <button class="btn" type="submit">Filtrar</button>
+    {hayFiltros && <a class="btn sec" href="/reportes">Limpiar</a>}
+  </form>
+
+  <div class="barra">
+    <span>{total} {total === 1 ? 'resultado' : 'resultados'}{hayFiltros ? ' con los filtros aplicados' : ''} · página {actual} de {paginas}</span>
+    <a class="btn ok" href={exportar}>Exportar a Excel</a>
+  </div>
+
+  <div class="tabla-wrap">
+    {filas.length === 0 ? (
+      <div class="vacio">No hay consultas para mostrar.</div>
+    ) : (
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Tipo</th><th>Página de origen</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Mail</th><th>CV</th><th></th></tr>
+        </thead>
+        <tbody>
+          {filas.map((c) => (
+            <tr>
+              <td class="nw">{fechaAr(c.created_at)}</td>
+              <td><span class={`tag ${c.tipo}`}>{TIPO_TXT[c.tipo] ?? c.tipo}</span></td>
+              <td title={c.origen ?? ''}>{origenLegible(c.origen)}</td>
+              <td>{c.nombre}</td>
+              <td>{c.email}</td>
+              <td class="nw">{c.telefono}</td>
+              <td><span class={`tag ${c.mail_estado}`} title={c.mail_error ?? ''}>{ESTADO_TXT[c.mail_estado] ?? c.mail_estado}</span></td>
+              <td>{c.cv_path ? 'Sí' : '—'}</td>
+              <td><a href={`/reportes/${c.id}`}>Ver</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+
+  {paginas > 1 && (
+    <nav class="pag">
+      {actual > 1 ? <a class="btn sec" href={enlacePag(actual - 1)}>« Anterior</a> : <span></span>}
+      <span>Página {actual} de {paginas}</span>
+      {actual < paginas ? <a class="btn sec" href={enlacePag(actual + 1)}>Siguiente »</a> : <span></span>}
+    </nav>
+  )}
+</Reportes>
