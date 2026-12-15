@@ -2,8 +2,9 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/img/logo-salud-renal.png';
 import { NAV, LINKS } from '../data/site';
-// Solo en la home el ítem "Inicio" figura activo (el resto de las páginas no tiene ítem activo). Con el router de
-// transiciones el header persiste entre páginas, así que el script de abajo lo actualiza en cada navegación.
+// En la home el ítem activo sigue al scroll (scroll-spy): se pone en negrita el de la sección que se está viendo.
+// Fuera de la home no hay ítem activo. Con el router de transiciones el header persiste entre páginas,
+// así que el script de abajo lo sincroniza en cada navegación. Aquí solo se renderiza el estado inicial: "Inicio" en la home.
 const isHome = Astro.url.pathname === '/';
 ---
 <header class="header" transition:persist="site-header">
@@ -23,7 +24,7 @@ const isHome = Astro.url.pathname === '/';
             const active = item.key === 'inicio' && isHome;
             return (
               <li class:list={['nav__item', { 'is-active': active }]} data-nav={item.key}>
-                <a href={item.href} aria-current={active ? 'page' : undefined}>{item.label}</a>
+                <a href={item.href} data-label={item.label} aria-current={active ? 'location' : undefined}><span>{item.label}</span></a>
               </li>
             );
           })}
@@ -55,16 +56,63 @@ const isHome = Astro.url.pathname === '/';
       menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
     }
 
-    // Ítem activo: "Inicio" solo en la home
-    const isHome = location.pathname === '/';
-    const inicio = menu.querySelector<HTMLElement>('[data-nav="inicio"]');
-    inicio?.classList.toggle('is-active', isHome);
-    const link = inicio?.querySelector('a');
-    if (isHome) link?.setAttribute('aria-current', 'page');
-    else link?.removeAttribute('aria-current');
-
     setOpen(false);
+    initScrollSpy(menu);
   }
+
+  // Scroll-spy. Cada ítem del menú se asocia con la(s) sección(es) de la home que lo representan.
+  // "Servicios" no tiene ítem en el menú: mientras se ve esa sección no se resalta ninguno.
+  const SECCIONES: Record<string, () => (Element | null)[]> = {
+    inicio: () => [document.getElementById('inicio')],
+    nosotros: () => [document.getElementById('nosotros')?.closest('section') ?? null],
+    ubicacion: () => [document.getElementById('ubicacion')?.closest('section') ?? null],
+    // El footer cuenta como "Contactanos" para que al llegar al final de la página no se apague el ítem
+    contacto: () => [document.getElementById('contacto')?.closest('section') ?? null, document.querySelector('footer')],
+  };
+  let spy: IntersectionObserver | undefined;
+
+  function marcar(menu: HTMLElement, key: string | null) {
+    menu.querySelectorAll<HTMLElement>('[data-nav]').forEach((li) => {
+      const on = li.dataset.nav === key;
+      li.classList.toggle('is-active', on);
+      const a = li.querySelector('a');
+      if (on) a?.setAttribute('aria-current', 'location');
+      else a?.removeAttribute('aria-current');
+    });
+  }
+
+  function initScrollSpy(menu: HTMLElement) {
+    spy?.disconnect();
+    spy = undefined;
+    if (location.pathname !== '/') return marcar(menu, null);
+
+    const visibles = new Map<Element, string>();
+    const orden: { el: Element; key: string }[] = [];
+    for (const [key, buscar] of Object.entries(SECCIONES)) {
+      for (const el of buscar()) if (el) orden.push({ el, key });
+    }
+    // Orden del documento, para decidir cuando dos zonas se tocan
+    orden.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    marcar(menu, 'inicio'); // estado inicial hasta que el observador informe
+
+    if (!('IntersectionObserver' in window)) return;
+    // Franja fina a ~35% de la altura de la ventana: la sección que la cruza es la "actual"
+    spy = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          const key = orden.find((o) => o.el === e.target)?.key;
+          if (!key) continue;
+          if (e.isIntersecting) visibles.set(e.target, key);
+          else visibles.delete(e.target);
+        }
+        const actual = orden.filter((o) => visibles.has(o.el)).pop()?.key ?? null;
+        marcar(menu, actual);
+      },
+      { rootMargin: '-35% 0px -64% 0px' },
+    );
+    orden.forEach((o) => spy!.observe(o.el));
+  }
+
   document.addEventListener('astro:page-load', initHeader);
 </script>
 
@@ -90,10 +138,11 @@ const isHome = Astro.url.pathname === '/';
 
   /* "nav bar": gap 65, pl 5 */
   .nav { display: flex; align-items: center; justify-content: center; gap: 65fx; padding-left: 5fx; }
+  /* Cada ítem reserva el ancho de su versión en negrita (::after invisible): al activarse no se corre el menú */
   .nav__item a {
-    display: flex;
+    display: inline-grid;
     align-items: center;
-    justify-content: center;
+    justify-items: center;
     padding: 10fx;
     font: 400 max(14fx, 12px) / normal var(--font-body);
     color: var(--negro);
@@ -101,10 +150,11 @@ const isHome = Astro.url.pathname === '/';
     white-space: nowrap;
     transition: color .2s ease;
   }
+  .nav__item a > span, .nav__item a::after { grid-area: 1 / 1; }
+  .nav__item a::after { content: attr(data-label); font-weight: 700; font-size: max(16fx, 13px); visibility: hidden; pointer-events: none; user-select: none; }
   .nav__item a:hover { color: var(--azul); }
   /* Estado activo (variantes de "nav bar"): texto bold 16. "Inicio" usa contenedor de 36px sin padding */
   .nav__item.is-active a { font-size: max(16fx, 13px); font-weight: 700; }
-  .nav__item:first-child.is-active a { width: 36fx; padding: 0; }
 
   .header__cta { width: 224fx; height: 42fx; }
 
@@ -130,7 +180,8 @@ const isHome = Astro.url.pathname === '/';
     }
     .header__menu.is-open { display: flex; }
     .nav { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
-    .nav__item a, .nav__item.is-active a { width: auto; justify-content: flex-start; padding: 12px 0; font-size: 16px; }
+    .nav__item a, .nav__item.is-active a { width: auto; justify-items: start; padding: 12px 0; font-size: 16px; }
+    .nav__item a::after { font-size: 16px; }
     .header__cta { width: 100%; height: 48px; }
   }
 </style>

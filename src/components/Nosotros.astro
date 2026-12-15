@@ -3,6 +3,11 @@ import { STATS } from '../data/site';
 // Sección desde y=1286 (Figma). Filas de stats: valores y=1622/1844, labels y=1717/1931
 const VAL_TOP = [336, 558];
 const LBL_TOP = [431, 645];
+// "+15 años" -> { pre: '+', n: 15, post: ' años' }. El HTML lleva siempre el valor final; el script lo anima desde 0.
+const partes = (v: string) => {
+  const m = /^(\D*)(\d+)(.*)$/.exec(v);
+  return m ? { pre: m[1], n: Number(m[2]), post: m[3] } : null;
+};
 ---
 <section class="about" aria-labelledby="nosotros">
   <div class="frame about__frame">
@@ -16,7 +21,17 @@ const LBL_TOP = [431, 645];
     <dl class="stats">
       {STATS.map((s) => (
         <div class="stat" style={`--vx:${s.valueX};--vy:${VAL_TOP[s.row]};--lx:${s.labelX};--ly:${LBL_TOP[s.row]}`}>
-          <dt class="stat__value">{s.value}</dt>
+          <dt class="stat__value" data-final={s.value}>
+            {(() => {
+              const p = partes(s.value);
+              return p ? (
+                <>
+                  <span class="stat__num" aria-hidden="true" data-count={p.n} data-pre={p.pre} data-post={p.post}>{s.value}</span>
+                  <span class="sr-only">{s.value}</span>
+                </>
+              ) : s.value;
+            })()}
+          </dt>
           <dd class:list={['stat__label', { 'is-center': s.center }]} style={s.labelW ? `width:calc(var(--u) * ${s.labelW})` : undefined}>{s.label}</dd>
         </div>
       ))}
@@ -39,6 +54,10 @@ const LBL_TOP = [431, 645];
     position: absolute; left: calc(var(--u) * var(--vx)); top: calc(var(--u) * var(--vy));
     font: 700 77fx/90fx var(--font-display); letter-spacing: -0.77fx; color: var(--azul); white-space: nowrap;
   }
+  /* El contenedor ocupa siempre el ancho del valor final (copia invisible), así el texto no salta mientras cuenta */
+  .stat__value { display: inline-grid; }
+  .stat__value::after { content: attr(data-final); grid-area: 1 / 1; visibility: hidden; pointer-events: none; }
+  .stat__num { grid-area: 1 / 1; }
   .stat__label {
     position: absolute; left: calc(var(--u) * var(--lx)); top: calc(var(--u) * var(--ly));
     font: 300 20fx/40fx var(--font-body); letter-spacing: -0.2fx; color: var(--negro); white-space: nowrap;
@@ -47,6 +66,7 @@ const LBL_TOP = [431, 645];
   .stat__label.is-center { text-align: center; }
 
   @media (max-width: 1099px) {
+    .stat__value { justify-items: center; }
     .about__frame { height: auto; padding-top: 56px; padding-bottom: 56px; display: flex; flex-direction: column; }
     .about__title, .about__text, .stat__value, .stat__label { position: static; width: auto; }
     .about__title { white-space: normal; }
@@ -58,3 +78,47 @@ const LBL_TOP = [431, 645];
     .stat__label { width: auto !important; white-space: normal; font-size: 15px; line-height: 22px; letter-spacing: -0.15px; }
   }
 </style>
+
+<script>
+  // Efecto "contador": al llegar a la sección, los números suben de 0 al valor final (una sola vez por visita a la página).
+  const DURACION_MS = 1800;
+  const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+  let io: IntersectionObserver | undefined;
+
+  function pintar(el: HTMLElement, n: number) {
+    el.textContent = `${el.dataset.pre ?? ''}${n}${el.dataset.post ?? ''}`;
+  }
+
+  function animar(el: HTMLElement) {
+    const meta = Number(el.dataset.count);
+    const t0 = performance.now();
+    const paso = (ahora: number) => {
+      const t = Math.min((ahora - t0) / DURACION_MS, 1);
+      pintar(el, Math.round(meta * easeOutCubic(t)));
+      if (t < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+
+  function initContadores() {
+    io?.disconnect();
+    const nums = [...document.querySelectorAll<HTMLElement>('.stat__num[data-count]')];
+    if (!nums.length) return;
+    // Quien prefiere menos movimiento ve los valores finales sin animación
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+    nums.forEach((el) => pintar(el, 0));
+    io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (!e.isIntersecting) continue;
+          io?.unobserve(e.target);
+          animar(e.target as HTMLElement);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((el) => io!.observe(el));
+  }
+  document.addEventListener('astro:page-load', initContadores);
+</script>
