@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo-salud-renal.png';
+import { NAV, LINKS } from '../data/site';
+// Solo en la home el ítem "Inicio" figura activo (el resto de las páginas no tiene ítem activo). Con el router de
+// transiciones el header persiste entre páginas, así que el script de abajo lo actualiza en cada navegación.
+const isHome = Astro.url.pathname === '/';
+---
+<header class="header" transition:persist="site-header">
+  <div class="frame header__inner">
+    <a class="header__logo" href="/" aria-label="Salud Renal — Inicio">
+      <Image src={logo} alt="Salud Renal" width={336} height={53} densities={[1, 2, 3]} loading="eager" fetchpriority="high" />
+    </a>
+
+    <button class="header__toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="header__menu" id="menu-principal">
+      <nav aria-label="Principal">
+        <ul class="nav">
+          {NAV.map((item) => {
+            const active = item.key === 'inicio' && isHome;
+            return (
+              <li class:list={['nav__item', { 'is-active': active }]} data-nav={item.key}>
+                <a href={item.href} aria-current={active ? 'page' : undefined}>{item.label}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <a class="btn header__cta" href={LINKS.trabaja}>Trabajá con nosotros</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // El header persiste entre páginas (transition:persist): los listeners se enganchan una sola vez
+  // y en cada navegación solo se sincroniza el ítem activo y se cierra el menú móvil.
+  function initHeader() {
+    const header = document.querySelector<HTMLElement>('.header');
+    const btn = header?.querySelector<HTMLButtonElement>('.header__toggle');
+    const menu = header?.querySelector<HTMLElement>('#menu-principal');
+    if (!header || !btn || !menu) return;
+
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      menu.classList.toggle('is-open', open);
+    };
+
+    if (!header.dataset.bound) {
+      header.dataset.bound = '1';
+      btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    }
+
+    // Ítem activo: "Inicio" solo en la home
+    const isHome = location.pathname === '/';
+    const inicio = menu.querySelector<HTMLElement>('[data-nav="inicio"]');
+    inicio?.classList.toggle('is-active', isHome);
+    const link = inicio?.querySelector('a');
+    if (isHome) link?.setAttribute('aria-current', 'page');
+    else link?.removeAttribute('aria-current');
+
+    setOpen(false);
+  }
+  document.addEventListener('astro:page-load', initHeader);
+</script>
+
+<style>
+  /* Figma "Frame 6": 1920x175, fondo blanco 70%, pl 124 / pr 122 / pt 58 */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .header__inner {
+    height: 175fx;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 58fx 122fx 0 124fx;
+  }
+  .header__logo { display: block; width: 336fx; height: 53fx; flex-shrink: 0; }
+  .header__logo :global(img) { width: 100%; height: 100%; }
+
+  .header__menu { display: flex; align-items: center; gap: 47fx; }
+
+  /* "nav bar": gap 65, pl 5 */
+  .nav { display: flex; align-items: center; justify-content: center; gap: 65fx; padding-left: 5fx; }
+  .nav__item a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10fx;
+    font: 400 max(14fx, 12px) / normal var(--font-body);
+    color: var(--negro);
+    text-align: center;
+    white-space: nowrap;
+    transition: color .2s ease;
+  }
+  .nav__item a:hover { color: var(--azul); }
+  /* Estado activo (variantes de "nav bar"): texto bold 16. "Inicio" usa contenedor de 36px sin padding */
+  .nav__item.is-active a { font-size: max(16fx, 13px); font-weight: 700; }
+  .nav__item:first-child.is-active a { width: 36fx; padding: 0; }
+
+  .header__cta { width: 224fx; height: 42fx; }
+
+  .header__toggle { display: none; }
+
+  @media (max-width: 1099px) {
+    .header { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); }
+    .header__inner { height: 72px; padding: 0 20px; }
+    .header__logo { width: 190px; height: auto; }
+    .header__toggle {
+      display: inline-flex; flex-direction: column; justify-content: center; gap: 5px;
+      width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; cursor: pointer;
+    }
+    .header__toggle span { display: block; height: 2px; background: var(--azul); border-radius: 2px; transition: transform .2s, opacity .2s; }
+    .header__toggle[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .header__toggle[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
+    .header__toggle[aria-expanded='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .header__menu {
+      display: none; position: absolute; top: 72px; left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 16px;
+      padding: 16px 20px 24px; background: #fff; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+    .header__menu.is-open { display: flex; }
+    .nav { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+    .nav__item a, .nav__item.is-active a { width: auto; justify-content: flex-start; padding: 12px 0; font-size: 16px; }
+    .header__cta { width: 100%; height: 48px; }
+  }
+</style>

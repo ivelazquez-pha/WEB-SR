@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo-salud-renal-blanco.png';
+import { LINKS, SOCIALS } from '../data/site';
+// Texto del diseño: "INICIO NOSOTROS UBICACIÓN CONTACTO" con espacios de separación literales
+const GAP_1 = ' '.repeat(28);
+const GAP_2 = ' '.repeat(28);
+const GAP_3 = ' '.repeat(23);
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="frame footer__frame">
+    <a class="footer__logo" href="/" aria-label="Salud Renal — Inicio">
+      <Image src={logo} alt="Salud Renal" width={433} height={61} densities={[1, 2]} />
+    </a>
+    <nav class="footer__nav" aria-label="Pie de página">
+      <p><a href={LINKS.inicio}>INICIO</a>{GAP_1}<a href={LINKS.nosotros}>NOSOTROS</a>{GAP_2}<a href={LINKS.ubicacion}>UBICACIÓN</a>{GAP_3}<a href={LINKS.contacto}>CONTACTO</a></p>
+    </nav>
+    <ul class="footer__social" aria-label="Redes y contacto">
+      {SOCIALS.map((s) => (
+        <li style={`--x:${s.x}`}>
+          {s.href ? (
+            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+              <Image src={s.icon} alt="" width={46} height={46} densities={[1, 2]} />
+            </a>
+          ) : (
+            <Image src={s.icon} alt={s.name} width={46} height={46} densities={[1, 2]} />
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="sr-only">© {year} Salud Renal. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  /* Rectangle 5: 1920x240 #0d519b */
+  .footer { position: relative; z-index: 3; background: var(--azul); color: #fff; }
+  .footer__frame { height: 240fx; }
+  .footer__logo { position: absolute; left: 119fx; top: 85fx; width: 433fx; height: 61fx; }
+  .footer__logo :global(img) { width: 100%; height: 100%; }
+  .footer__nav { position: absolute; left: 587fx; top: 80fx; width: 1039fx; }
+  .footer__nav p {
+    font: 800 25fx/40fx var(--font-body); letter-spacing: -0.25fx; text-align: center; white-space: pre;
+  }
+  /* Íconos de 46x46 en y=7578 (125 dentro del footer), x=1414/1480/1546 */
+  .footer__social li { position: absolute; top: 125fx; left: calc(var(--u) * var(--x)); width: 46fx; height: 46fx; }
+  .footer__social :global(img), .footer__social a { display: block; width: 100%; height: 100%; }
+  .footer__social a { transition: opacity .2s ease; }
+  .footer__social a:hover { opacity: .8; }
+  .footer__nav a { transition: opacity .2s ease; }
+  .footer__nav a:hover { opacity: .75; }
+
+  @media (max-width: 1099px) {
+    .footer__frame { height: auto; padding-top: 40px; padding-bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .footer__logo, .footer__nav { position: static; width: auto; }
+    .footer__social { display: flex; gap: 20px; }
+    .footer__social li { position: static; width: 40px; height: 40px; }
+    .footer__logo { width: 240px; height: auto; }
+    .footer__nav p { white-space: normal; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; font-size: 16px; line-height: 24px; word-spacing: 0; }
+  }
+</style>

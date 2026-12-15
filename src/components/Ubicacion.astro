@@ -1,0 +1,59 @@
+---
+import { Picture } from 'astro:assets';
+import mapa from '../assets/img/home/mapa.png';
+import { LINKS } from '../data/site';
+// Sección desde y=4546 (fin de la caja de servicios) hasta y=5796. Coordenadas Figma - 4546
+---
+<section class="where" aria-labelledby="ubicacion">
+  <div class="frame where__frame">
+    <h2 class="where__title" id="ubicacion">Dónde nos encontramos</h2>
+    <p class="where__addr">
+      <strong class="where__city">Somos una empresa cordobesa </strong>
+      <br />
+      <span class="where__street">Blvd. Rivadavia 4088, X5147 Córdoba, Galpón 1 y 2</span>
+    </p>
+    <a class="btn where__cta" href={LINKS.contacto}>Contactanos</a>
+
+    <div class="where__map">
+      <Picture
+        src={mapa}
+        alt="Mapa con la ubicación de Salud Renal en Blvd. Rivadavia 4088, Córdoba"
+        formats={['avif', 'webp']}
+        widths={[780, 1077]}
+        sizes="(max-width: 1099px) 100vw, 780px"
+        loading="lazy"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .where__frame { height: 1250fx; }
+
+  /* "Dónde nos encontramos": Montserrat Bold 60/55, w 513 */
+  .where__title {
+    position: absolute; left: 120fx; top: 473fx; width: 513fx; scroll-margin-top: 150fx;
+    font: 700 60fx/55fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul);
+  }
+  .where__addr { position: absolute; left: 120fx; top: 618fx; width: 582fx; font: 300 25fx/40fx var(--font-body); letter-spacing: -0.25fx; }
+  .where__city { font: 700 35fx/40fx var(--font-body); color: #2f5198; }
+  .where__cta { position: absolute; left: 124fx; top: 756fx; width: 177fx; height: 53fx; }
+
+  /* image 9: 780x492 en x=1020, y=4960, radio 55, sombra 6 9 12 */
+  .where__map {
+    position: absolute; left: 1020fx; top: 414fx; width: 780fx; height: 492fx;
+    border-radius: 55fx; overflow: hidden; box-shadow: 6fx 9fx 12fx rgba(0, 0, 0, 0.16);
+  }
+  .where__map :global(picture), .where__map :global(img) { display: block; width: 100%; height: 100%; }
+  .where__map :global(img) { object-fit: cover; }
+
+  @media (max-width: 1099px) {
+    .where__frame { height: auto; display: flex; flex-direction: column; align-items: flex-start; padding-top: 56px; padding-bottom: 56px; }
+    .where__title, .where__addr, .where__cta, .where__map { position: static; width: auto; }
+    .where__title { font-size: 36px; line-height: 44px; letter-spacing: -0.36px; }
+    .where__addr { margin-top: 16px; font-size: 18px; line-height: 30px; letter-spacing: -0.18px; }
+    .where__city { font-size: 24px; line-height: 32px; }
+    .where__cta { display: inline-flex; width: auto; height: 50px; margin-top: 24px; }
+    .where__map { order: -1; width: 100%; height: auto; aspect-ratio: 780 / 492; margin-bottom: 28px; border-radius: 28px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.16); }
+  }
+</style>

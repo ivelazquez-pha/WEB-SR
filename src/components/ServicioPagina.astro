@@ -1,0 +1,247 @@
+---
+import { Picture, Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import ContactForm from './ContactForm.astro';
+import ConfirmacionEnvio from './ConfirmacionEnvio.astro';
+import type { Pagina } from '../data/paginas';
+import { SERVICIOS, LINKS } from '../data/site';
+
+interface Props { p: Pagina }
+const { p } = Astro.props;
+
+// Las coordenadas de Figma son del frame completo; el header (175px) queda fuera de la sección principal
+const HEADER_H = 175;
+const y = (v: number) => v - HEADER_H;
+const g = p.galeria;
+const FORM_X = 1107;
+
+// Anterior / siguiente: mismo orden que la grilla de "Nuestros Servicios" de la home (circular)
+const nombre = (s: (typeof SERVICIOS)[number]) => s.title.join(' ').replace(/\s+/g, ' ').trim();
+const idx = SERVICIOS.findIndex((s) => s.href === p.ruta);
+// SEO: nombre del servicio, imagen para redes (el hero recortado a 1200x630) y migas de pan
+const nombrePagina = p.nombre ?? p.h1.join(' ');
+const og = await getImage({ src: p.hero.img, width: 1200, height: 630, format: 'jpg', fit: 'cover', quality: 80 });
+const prev = idx >= 0 ? SERVICIOS[(idx - 1 + SERVICIOS.length) % SERVICIOS.length] : undefined;
+const next = idx >= 0 ? SERVICIOS[(idx + 1) % SERVICIOS.length] : undefined;
+---
+<Base
+  title={p.metaTitle}
+  description={p.metaDescription}
+  image={og.src}
+  imageAlt={p.hero.alt}
+  crumbs={[{ name: nombrePagina, path: p.ruta }]}
+  service={{ name: nombrePagina, description: p.metaDescription, path: p.ruta }}
+>
+  <Header />
+  <main id="contenido">
+    <div class="frame page" style={`--h:${p.footerTop - HEADER_H}`}>
+      <!-- IMG 2 1: 1153x955 en x=767, y=175. El recorte de Figma ya está aplicado al archivo -->
+      <div class:list={['page__img', { 'is-fill': p.hero.fill }]}>
+        <Picture
+          src={p.hero.img}
+          alt={p.hero.alt}
+          formats={['avif', 'webp']}
+          widths={[577, 1153, 2306]}
+          sizes="(max-width: 1099px) 100vw, 1153px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <!-- Rectangle 1: 1265x992, degradé blanco → transparente hacia la derecha -->
+      <div class="page__fade" style={`--fx:${p.hero.fadeLeft ?? 0};--fy:${y(p.hero.fadeTop ?? 170)}`} aria-hidden="true"></div>
+
+      <!-- Volver al listado: va en el espacio libre sobre el título (y = 150 de la sección), sin mover nada del diseño -->
+      <a class="page__back abs" style="--x:114;--y:150" href={`${LINKS.servicios}`}><span aria-hidden="true">←</span> Volver a servicios</a>
+
+      <h1 class="page__title abs" style={`--x:124;--y:${y(p.h1Top)};--w:${p.h1Width}`}>
+        {p.h1.map((l, i) => <><span class="ln">{l}</span>{i < p.h1.length - 1 ? ' ' : ''}</>)}
+      </h1>
+      {p.logo && (
+        <Image
+          class="page__logo"
+          style={`--x:${p.logo.left};--y:${y(p.logo.top)};--w:${p.logo.width};--ph:${p.logo.height}`}
+          src={p.logo.img}
+          alt={p.logo.alt}
+          width={p.logo.width * 2}
+          height={p.logo.height * 2}
+        />
+      )}
+
+      <p class="p-lead page__lead abs" style={`--x:${p.leadLeft};--y:${y(p.leadTop)};--w:${p.leadWidth};--lh:${p.leadLeading ?? 40}`}>{p.lead}</p>
+      <a class="btn page__cta abs" style={`--x:${p.btnLeft};--y:${y(p.btnTop)}`} href="#contacto-info">Contactanos</a>
+
+      <div class="p-lead page__body abs" style={`--x:${p.bodyLeft};--y:${y(p.bodyTop)};--w:${p.bodyWidth}`}>
+        {p.body.map((par) => (
+          <p>
+            {par.map((r) => (typeof r === 'string' ? r : <strong class:list={{ 'is-medium': r.w === 500 }}>{r.b}</strong>))}
+          </p>
+        ))}
+      </div>
+
+      <section class="page__form-wrap" aria-labelledby="contacto-info">
+        <h2 class="page__form-title abs" id="contacto-info" style={`--x:${FORM_X};--y:${y(p.formTop)};--w:428`}>Contactanos para más info.</h2>
+        <div class="abs page__form" style={`--x:${FORM_X};--y:${y(p.formTop + 69)}`}>
+          <ContactForm id="form-contacto-servicio" labelledby="contacto-info" />
+        </div>
+      </section>
+
+      {g.tipo === 'grid' && (
+        <ul class="gal gal--grid abs" style={`--x:${g.left};--y:${y(g.top)}`} aria-label="Galería">
+          {g.fotos.map((f) => (
+            <li class:list={['gal__item', { 'is-fill': f.fill }]}>
+              <Picture src={f.img} alt={f.alt} formats={['avif', 'webp']} widths={[361, 722]} sizes="(max-width: 1099px) 50vw, 361px" loading="lazy" />
+            </li>
+          ))}
+        </ul>
+      )}
+      {g.tipo === 'carrusel' && (
+        <div class="gal gal--carousel abs" style={`--x:${g.left};--y:${y(g.top)};--w:${g.width};--ph:${g.height}`} role="region" aria-label="Galería (deslizá para ver más)" tabindex="0">
+          <ul>
+            {g.fotos.map((f) => (
+              <li class:list={['gal__item', { 'is-fill': f.fill }]}>
+                <Picture src={f.img} alt={f.alt} formats={['avif', 'webp']} widths={[473, 946]} sizes="(max-width: 1099px) 75vw, 473px" loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {g.tipo === 'ancha' && (
+        <div class="gal gal--wide abs" style={`--x:${g.left};--y:${y(g.top)};--w:${g.width};--ph:${g.height}`}>
+          <Picture src={g.foto.img} alt={g.foto.alt} formats={['avif', 'webp']} widths={[736, 1472]} sizes="(max-width: 1099px) 100vw, 1613px" loading="lazy" />
+        </div>
+      )}
+    </div>
+    {prev && next && (
+      <nav class="pager" aria-label="Otros servicios">
+        <div class="frame pager__frame">
+          <a class="btn btn--outline pager__link pager__link--prev" href={prev.href} rel="prev" aria-label={`Servicio anterior: ${nombre(prev)}`}>
+            <span aria-hidden="true">←</span><span>{nombre(prev)}</span>
+          </a>
+          <a class="btn btn--outline pager__link pager__link--next" href={next.href} rel="next" aria-label={`Servicio siguiente: ${nombre(next)}`}>
+            <span>{nombre(next)}</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </nav>
+    )}
+    <ConfirmacionEnvio id="envio-confirmado" />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  // Carrusel: arrastrar con el mouse para desplazar (el scroll táctil, trackpad y teclado funcionan de forma nativa).
+  // Se engancha en cada navegación (ClientRouter); los eventos van sobre el propio carrusel (pointer capture),
+  // sin listeners en window que se acumulen.
+  document.addEventListener('astro:page-load', () => {
+    const car = document.querySelector<HTMLElement>('.gal--carousel');
+    if (!car) return;
+    let down = false, startX = 0, startScroll = 0;
+    const end = () => { down = false; car.classList.remove('is-drag'); };
+    car.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; startX = e.clientX; startScroll = car.scrollLeft; car.classList.add('is-drag');
+      car.setPointerCapture(e.pointerId);
+    });
+    car.addEventListener('pointermove', (e) => { if (down) car.scrollLeft = startScroll - (e.clientX - startX); });
+    car.addEventListener('pointerup', end);
+    car.addEventListener('pointercancel', end);
+  });
+</script>
+
+<style>
+  .page { height: calc(var(--u) * var(--h)); }
+
+  /* Posicionamiento absoluto con coordenadas de Figma: --x / --y / --w (y --ph = alto) */
+  .abs { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); }
+  .page__title, .page__lead, .page__body, .page__form-title { width: calc(var(--u) * var(--w)); }
+
+  .page__img { position: absolute; left: 767fx; top: 0; width: 1153fx; height: 955fx; overflow: hidden; }
+  .page__img :global(picture), .page__img :global(img) { display: block; width: 100%; height: 100%; }
+  .page__img :global(img) { object-fit: cover; }
+  .page__fade {
+    position: absolute; left: calc(var(--u) * var(--fx)); top: calc(var(--u) * var(--fy)); width: 1265fx; height: 992fx;
+    background: linear-gradient(-90deg, rgba(255, 255, 255, 0) 0%, #fff 34.615%);
+  }
+
+  /* "← Volver a servicios": Inter Bold 20/19 azul (mismo tratamiento que "Conocé más"), subrayado al pasar el mouse */
+  .page__back {
+    padding: 10fx; font: 700 20fx/19fx var(--font-body); letter-spacing: -0.2fx; color: var(--azul);
+    white-space: nowrap; text-decoration: underline transparent; text-underline-offset: 4fx;
+    transition: color .25s var(--ease), text-decoration-color .25s var(--ease);
+  }
+  .page__back:hover { color: var(--azul-hover); text-decoration-color: currentColor; }
+
+  .page__title .ln { display: block; }
+  .page__title {
+    font: 700 60fx/65fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul); white-space: nowrap;
+  }
+  .page :global(.page__logo) { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--ph)); object-fit: contain; }
+  .page__lead { line-height: calc(var(--u) * var(--lh)); white-space: pre-line; }
+  .page__cta { width: 177fx; height: 53fx; }
+
+  /* Texto largo: párrafos separados por una línea vacía de 40px; énfasis Inter SemiBold #2f5198 */
+  .page__body p + p { margin-top: 40fx; }
+  .page__body :global(strong) { font-weight: 600; color: #2f5198; }
+  .page__body :global(strong.is-medium) { font-weight: 500; }
+
+  /* "Contactanos para más info.": Montserrat Bold 30/25 */
+  .page__form-title { font: 700 30fx/25fx var(--font-display); letter-spacing: -0.3fx; color: var(--azul); scroll-margin-top: 200fx; }
+
+  /* Galerías */
+  .gal :global(picture), .gal :global(img) { display: block; width: 100%; height: 100%; }
+  .gal :global(img) { object-fit: cover; }
+  .page__img.is-fill :global(img), .gal__item.is-fill :global(img) { object-fit: fill; }
+  .gal--grid { display: flex; gap: 40fx; }
+  .gal--grid .gal__item { width: 361fx; height: 552fx; border-radius: 50fx; overflow: hidden; box-shadow: 8fx 8fx 21fx rgba(0, 0, 0, 0.25); }
+
+  .gal--carousel { width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--ph)); overflow-x: auto; overflow-y: clip; scrollbar-width: none; cursor: grab; scroll-snap-type: x proximity; }
+  .gal--carousel::-webkit-scrollbar { display: none; }
+  .gal--carousel.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .gal--carousel.is-drag :global(img) { pointer-events: none; }
+  .gal--carousel ul { display: flex; gap: 40fx; align-items: center; height: 100%; width: max-content; }
+  .gal--carousel .gal__item { flex: none; width: 473fx; height: 527fx; border-radius: 51fx; overflow: hidden; scroll-snap-align: start; }
+  .gal--carousel:focus-visible { outline: 2px solid var(--azul-hover); outline-offset: 3px; }
+
+  .gal--wide { width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--ph)); border-radius: 65fx; overflow: hidden; box-shadow: 9fx 8fx 25fx rgba(0, 0, 0, 0.13); }
+
+  /* Anterior / siguiente: franja propia debajo del frame (el frame de Figma no tiene lugar para esto) */
+  .pager__frame { height: 173fx; }
+  .pager__link {
+    position: absolute; top: 20fx; height: 53fx; padding: 10fx 32fx; gap: 12fx;
+    font-size: 18fx;
+  }
+  .pager__link--prev { left: 124fx; }
+  .pager__link--next { right: 124fx; }
+
+  /* ---------- Mobile / tablet (< 1100px): apilado ---------- */
+  @media (max-width: 1099px) {
+    .page__back { margin: 20px 0 0 -10px; padding: 10px; font-size: 16px; line-height: 19px; letter-spacing: -0.16px; }
+    .pager__frame { height: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 0; padding-bottom: 48px; }
+    .pager__link { position: static; width: 100%; height: 50px; font-size: 16px; justify-content: space-between; padding: 10px 24px; }
+    .pager__link--prev { justify-content: flex-start; gap: 12px; }
+    .page { height: auto; display: flex; flex-direction: column; align-items: flex-start; padding-top: 40px; padding-bottom: 64px; }
+    .abs, .page :global(.page__logo) { position: static; }
+    .page__title, .page__lead, .page__body, .page__form-title { width: auto; }
+    .page__img { position: relative; left: -20px; width: calc(100% + 40px); height: 280px; margin-top: -40px; }
+    .page__fade { display: none; }
+    .page__title { margin-top: 28px; white-space: normal; font-size: 38px; line-height: 44px; letter-spacing: -0.38px; }
+    .page__title .ln { display: inline; }
+    .page :global(.page__logo) { width: 160px; height: auto; margin-top: 8px; }
+    .page__lead { margin-top: 16px; line-height: 30px; white-space: normal; }
+    .page__cta { display: inline-flex; width: auto; height: 50px; margin-top: 24px; }
+    .page__body { margin-top: 40px; }
+    .page__body p + p { margin-top: 22px; }
+    .page__form-wrap { width: 100%; margin-top: 40px; }
+    .page__form-title { font-size: 26px; line-height: 32px; letter-spacing: -0.26px; scroll-margin-top: 90px; }
+    .page__form { margin-top: 20px; }
+    .gal { margin-top: 48px; }
+    .gal--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+    .gal--grid .gal__item { width: auto; height: auto; aspect-ratio: 361 / 552; border-radius: 28px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22); }
+    .gal--carousel { width: 100%; height: auto; margin-inline: 0; }
+    .gal--carousel ul { gap: 16px; }
+    .gal--carousel .gal__item { width: 75vw; max-width: 340px; height: auto; aspect-ratio: 473 / 527; border-radius: 28px; }
+    .gal--wide { width: 100%; height: auto; aspect-ratio: 1613 / 511; border-radius: 28px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2); }
+  }
+</style>

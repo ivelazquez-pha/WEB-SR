@@ -1,0 +1,99 @@
+---
+import { Image, Picture } from 'astro:assets';
+import heroImg from '../assets/img/home/hero-equipo.jpg';
+import { CATEGORIAS, LINKS } from '../data/site';
+// Coordenadas relativas al inicio de la sección (y = 175 en Figma)
+const BAR_X = 124;
+---
+<section class="hero" id="inicio" aria-labelledby="hero-title">
+  <div class="frame hero__frame">
+    <div class="hero__img">
+      <Picture
+        src={heroImg}
+        alt="Equipo de diálisis con monitor en una sala hospitalaria"
+        formats={['avif', 'webp']}
+        widths={[577, 1153, 1730, 2136]}
+        sizes="(max-width: 1099px) 100vw, 1153px"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero__fade" aria-hidden="true"></div>
+
+    <h1 class="hero__title" id="hero-title">Soluciones integrales para la salud</h1>
+    <p class="hero__text p-lead">Equipamiento médico, insumos hospitalarios <br />y servicios especializados para el sector.</p>
+    <a class="btn hero__cta" href={LINKS.contacto}>Contactanos</a>
+
+    <nav class="cats" aria-label="Categorías">
+      <ul>
+        {CATEGORIAS.map((c) => (
+          <li class="cat" style={`--x:${c.labelX - BAR_X};--ix:${c.iconX - c.labelX}`}>
+            <a href={c.href}>
+              <Image src={c.icon} alt="" width={63} height={63} class="cat__icon" />
+              <span class="cat__label">{c.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .hero__frame { height: 1111fx; }
+
+  /* IMG 2 1: 1153x955 en x=767, y=175 (0 dentro de la sección). El recorte de Figma ya está aplicado al archivo */
+  .hero__img { position: absolute; left: 767fx; top: 0; width: 1153fx; height: 955fx; overflow: hidden; }
+  .hero__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Rectangle 1: 1265x992 en y=175, degradé blanco → transparente hacia la derecha */
+  .hero__fade {
+    position: absolute; left: 0; top: 0; width: 1265fx; height: 992fx;
+    background: linear-gradient(-90deg, rgba(255, 255, 255, 0) 0%, #fff 34.615%);
+  }
+
+  .hero__title {
+    position: absolute; left: 124fx; top: 233fx; width: 439fx; min-height: 293fx;
+    font: 700 60fx/65fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul);
+  }
+  .hero__text { position: absolute; left: 120fx; top: 481fx; width: 533fx; }
+  .hero__cta { position: absolute; left: 120fx; top: 595fx; width: 177fx; height: 53fx; }
+
+  /* Rectangle 2: barra de categorías 1676x208 */
+  .cats {
+    position: absolute; left: 124fx; top: 903fx; width: 1676fx; height: 208fx;
+    background: #fff; border-radius: 20fx; box-shadow: 0 4fx 31fx rgba(0, 0, 0, 0.25);
+  }
+  .cat { position: absolute; left: calc(var(--u) * var(--x)); top: 52fx; }
+  .cat a { display: block; position: relative; }
+  .cat :global(.cat__icon) {
+    display: block; width: 63fx; height: 63fx; object-fit: contain;
+    margin-left: calc(var(--u) * var(--ix)); transition: transform .2s ease; transform-origin: center;
+  }
+  .cat__label {
+    display: block; margin-top: 24fx; white-space: nowrap;
+    font: 500 18fx/40fx var(--font-body); letter-spacing: -0.18fx; color: var(--azul-claro);
+  }
+  /* Variante2 del ícono: 70x70 (de 63x63), centrado */
+  .cat a:hover :global(.cat__icon), .cat a:focus-visible :global(.cat__icon) { transform: scale(1.1111); }
+  .cat a:hover .cat__label { color: var(--azul); }
+
+  @media (max-width: 1099px) {
+    .hero__frame { height: auto; padding-top: 40px; padding-bottom: 40px; }
+    .hero__img { position: relative; top: 0; left: -20px; width: calc(100% + 40px); height: 280px; order: 0; }
+    .hero__fade { display: none; }
+    .hero__title, .hero__text, .hero__cta, .cats { position: static; }
+    .hero__title { width: auto; min-height: 0; margin-top: 28px; font-size: 38px; line-height: 44px; letter-spacing: -0.38px; }
+    .hero__text { width: auto; margin-top: 16px; }
+    .hero__text br { display: none; }
+    .hero__cta { display: inline-flex; width: auto; height: 50px; margin-top: 24px; }
+    .hero__frame { display: flex; flex-direction: column; align-items: flex-start; }
+    .hero__img { margin-top: -40px; }
+    .cats { width: 100%; height: auto; margin-top: 40px; padding: 20px 12px; border-radius: 20px; box-shadow: 0 4px 31px rgba(0, 0, 0, 0.18); }
+    .cats ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 8px; }
+    .cat { position: static; }
+    .cat a { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .cat :global(.cat__icon) { width: 44px; height: 44px; margin-left: 0; }
+    .cat__label { margin-top: 6px; white-space: normal; font-size: 14px; line-height: 18px; letter-spacing: -0.14px; }
+  }
+</style>

@@ -1,0 +1,18 @@
+# Un solo servicio + un volumen. Caddy (en el host) hace HTTPS y reenvía a 127.0.0.1:4321. Ver Caddyfile y README.
+services:
+  web:
+    build: .
+    image: saludrenal-web
+    container_name: saludrenal-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      TRUST_PROXY: "true"
+    ports:
+      - "127.0.0.1:4321:4321"   # solo accesible desde el propio servidor (lo publica Caddy)
+    volumes:
+      - saludrenal-data:/data    # base SQLite + CV: respaldar este volumen
+
+volumes:
+  saludrenal-data:

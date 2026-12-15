@@ -1,0 +1,60 @@
+---
+import { STATS } from '../data/site';
+// Sección desde y=1286 (Figma). Filas de stats: valores y=1622/1844, labels y=1717/1931
+const VAL_TOP = [336, 558];
+const LBL_TOP = [431, 645];
+---
+<section class="about" aria-labelledby="nosotros">
+  <div class="frame about__frame">
+    <h2 class="h-section about__title" id="nosotros">Sobre Nosotros</h2>
+    <div class="p-lead about__text">
+      <p>En Salud Renal contamos con una trayectoria dedicada a <strong>brindar soluciones para el sector salud.</strong></p>
+      <p>Comercializamos y distribuimos equipamiento médico, productos e insumos para distintas especialidades, integrando asesoramiento personalizado y respaldo técnico.</p>
+      <p>Trabajamos junto a profesionales e instituciones de salud, construyendo relaciones basadas en la <strong>confianza, la cercanía y el compromiso</strong></p>
+    </div>
+
+    <dl class="stats">
+      {STATS.map((s) => (
+        <div class="stat" style={`--vx:${s.valueX};--vy:${VAL_TOP[s.row]};--lx:${s.labelX};--ly:${LBL_TOP[s.row]}`}>
+          <dt class="stat__value">{s.value}</dt>
+          <dd class:list={['stat__label', { 'is-center': s.center }]} style={s.labelW ? `width:calc(var(--u) * ${s.labelW})` : undefined}>{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  /* Del fin del hero (y=1286) al inicio de la caja de servicios (y=2512) */
+  .about__frame { height: 1226fx; }
+  /* "Frame 8" en x=111,y=1562 con padding 10 → texto en x=121,y=1572 */
+  .about__title { position: absolute; left: 121fx; top: 286fx; white-space: nowrap; scroll-margin-top: 180fx; }
+  /* 3 párrafos separados por una línea vacía de 40px; énfasis Inter SemiBold #2f5198 */
+  .about__text { position: absolute; left: 124fx; top: 403fx; width: 623fx; }
+  .about__text p + p { margin-top: 40fx; }
+  .about__text strong { font-weight: 600; color: #2f5198; }
+
+  .stat { display: contents; }
+  .stat__value {
+    position: absolute; left: calc(var(--u) * var(--vx)); top: calc(var(--u) * var(--vy));
+    font: 700 77fx/90fx var(--font-display); letter-spacing: -0.77fx; color: var(--azul); white-space: nowrap;
+  }
+  .stat__label {
+    position: absolute; left: calc(var(--u) * var(--lx)); top: calc(var(--u) * var(--ly));
+    font: 300 20fx/40fx var(--font-body); letter-spacing: -0.2fx; color: var(--negro); white-space: nowrap;
+  }
+
+  .stat__label.is-center { text-align: center; }
+
+  @media (max-width: 1099px) {
+    .about__frame { height: auto; padding-top: 56px; padding-bottom: 56px; display: flex; flex-direction: column; }
+    .about__title, .about__text, .stat__value, .stat__label { position: static; width: auto; }
+    .about__title { white-space: normal; }
+    .about__text { margin-top: 16px; }
+    .about__text p + p { margin-top: 16px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 16px; margin-top: 40px; text-align: center; }
+    .stat { display: block; }
+    .stat__value { font-size: 40px; line-height: 48px; letter-spacing: -0.4px; }
+    .stat__label { width: auto !important; white-space: normal; font-size: 15px; line-height: 22px; letter-spacing: -0.15px; }
+  }
+</style>

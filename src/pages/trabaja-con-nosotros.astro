@@ -1,0 +1,103 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactForm from '../components/ContactForm.astro';
+import ConfirmacionEnvio from '../components/ConfirmacionEnvio.astro';
+import heroImg from '../assets/img/paginas/trabaja-con-nosotros/hero.jpg';
+import { CAMPOS_CONTACTO } from '../data/site';
+
+// Frame "TRABAJA CON NOSOTROS" (1920x2514). El header (175px) queda fuera: Y de la sección = Y de Figma - 175.
+const campos = [
+  ...CAMPOS_CONTACTO.slice(0, 3),
+  { name: 'cv', label: 'Cargá tu CV', type: 'file' as const },
+];
+const og = await getImage({ src: heroImg, width: 1200, height: 630, format: 'jpg', fit: 'cover', quality: 80 });
+---
+<Base
+  title="Trabajá con nosotros | Salud Renal"
+  description="Sumate al equipo de Salud Renal. Buscamos profesionales comprometidos con la excelencia: completá el formulario y envianos tu CV."
+  image={og.src}
+  imageAlt="Sede de Salud Renal con la flota de vehículos de la empresa"
+  crumbs={[{ name: 'Trabajá con nosotros', path: '/trabaja-con-nosotros' }]}
+>
+  <Header />
+  <main id="contenido">
+    <div class="frame job">
+      <!-- IMG 2 1: 1213x591 en x=707, y=175. El recorte de Figma ya está aplicado al archivo -->
+      <div class="job__img">
+        <Picture
+          src={heroImg}
+          alt="Sede de Salud Renal con la flota de vehículos de la empresa"
+          formats={['avif', 'webp']}
+          widths={[607, 1213, 2426]}
+          sizes="(max-width: 1099px) 100vw, 1213px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <!-- Rectangle 1: 1265x596 en y=170 -->
+      <div class="job__fade" aria-hidden="true"></div>
+
+      <h1 class="job__title"><span class="ln">Se parte</span> <span class="ln">del equipo</span></h1>
+      <p class="p-lead job__lead">Completá el formulario y mandanos tu CV</p>
+
+      <!-- Rectangle 6: tarjeta 943x1103, radio 80 -->
+      <section class="job__card" aria-labelledby="job-form-title">
+        <h2 class="job__card-title" id="job-form-title"><span class="ln">Formá parte</span> <span class="ln">de Salud Renal</span></h2>
+        <p class="p-lead job__card-text"><span class="ln">Buscamos profesionales apasionados,</span> <span class="ln">comprometidos con la excelencia.</span></p>
+        <div class="job__form">
+          <ContactForm id="form-trabaja" labelledby="job-form-title" campos={campos} action="/api/trabajo" okDialog="envio-cv-confirmado" />
+        </div>
+      </section>
+    </div>
+    <ConfirmacionEnvio id="envio-cv-confirmado" />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .job { height: 2099fx; }
+
+  .job__img { position: absolute; left: 707fx; top: 0; width: 1213fx; height: 591fx; overflow: hidden; }
+  .job__img :global(picture), .job__img :global(img) { display: block; width: 100%; height: 100%; }
+  .job__img :global(img) { object-fit: cover; }
+  .job__fade {
+    position: absolute; left: 0; top: -5fx; width: 1265fx; height: 596fx;
+    background: linear-gradient(-90deg, rgba(255, 255, 255, 0) 0%, #fff 34.615%);
+  }
+
+  .job__title .ln, .job__card-title .ln, .job__card-text .ln { display: block; }
+  .job__title {
+    position: absolute; left: 124fx; top: 183fx; width: 336fx; white-space: nowrap;
+    font: 700 60fx/60fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul);
+  }
+  .job__lead { position: absolute; left: 127fx; top: 354fx; width: 533fx; }
+
+  .job__card {
+    position: absolute; left: 489fx; top: 793fx; width: 943fx; height: 1103fx;
+    background: #fff; border-radius: 80fx; box-shadow: 1fx 1fx 34fx rgba(0, 0, 0, 0.12);
+  }
+  /* Posiciones internas: Figma (x, y) - (489, 968) */
+  .job__card-title {
+    position: absolute; left: 233fx; top: 113fx; width: 476fx; text-align: center; white-space: nowrap;
+    font: 700 60fx/65fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul);
+  }
+  .job__card-text { position: absolute; left: 252fx; top: 293fx; width: 437fx; text-align: center; white-space: nowrap; line-height: calc(var(--u) * 30); }
+  .job__form { position: absolute; left: 156fx; top: 436fx; }
+
+  @media (max-width: 1099px) {
+    .job { height: auto; display: flex; flex-direction: column; align-items: flex-start; padding-top: 40px; padding-bottom: 64px; }
+    .job__img { position: relative; left: -20px; width: calc(100% + 40px); height: 240px; margin-top: -40px; }
+    .job__fade { display: none; }
+    .job__title, .job__lead, .job__card, .job__card-title, .job__card-text, .job__form { position: static; width: auto; }
+    .job__title { margin-top: 28px; white-space: normal; font-size: 38px; line-height: 44px; letter-spacing: -0.38px; }
+    .job__title .ln, .job__card-title .ln, .job__card-text .ln { display: inline; }
+    .job__lead { margin-top: 16px; }
+    .job__card { width: 100%; height: auto; margin-top: 40px; padding: 36px 20px 40px; border-radius: 36px; }
+    .job__card-title { white-space: normal; text-align: left; font-size: 34px; line-height: 42px; letter-spacing: -0.34px; }
+    .job__card-text { margin-top: 14px; text-align: left; white-space: normal; line-height: 28px; }
+    .job__form { margin-top: 24px; }
+  }
+</style>

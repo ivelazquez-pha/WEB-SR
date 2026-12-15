@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+// Resultado de un envío hecho sin JavaScript (redirección desde /api/*). Se renderiza en el servidor y no se indexa.
+export const prerender = false;
+const ok = Astro.url.searchParams.get('estado') === 'ok';
+const motivo = (Astro.url.searchParams.get('motivo') ?? '').slice(0, 200);
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+<Base title={ok ? 'Mensaje enviado | Salud Renal' : 'No pudimos enviar tu mensaje | Salud Renal'} description="Resultado del envío del formulario." noindex>
+  <Header />
+  <main id="contenido" class="done">
+    {ok ? (
+      <>
+        <h1 class="h-section">Gracias</h1>
+        <p class="p-lead">Su consulta fue enviada con éxito.</p>
+      </>
+    ) : (
+      <>
+        <h1 class="h-section">No pudimos enviar tu mensaje</h1>
+        <p class="p-lead">{motivo || 'Probá de nuevo en unos minutos.'}</p>
+      </>
+    )}
+    <a class="btn" href="/">Volver al inicio</a>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .done { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 80px 20px; text-align: center; }
+  .done .btn { width: auto; padding-inline: 32px; height: 53px; }
+</style>

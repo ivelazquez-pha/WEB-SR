@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /enviado
+
+Sitemap: https://saludrenal.com.ar/sitemap-index.xml

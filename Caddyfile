@@ -1,0 +1,36 @@
+# Ejemplo para Caddy 2 en la misma VM (host). Certificado HTTPS automático (Let's Encrypt):
+# requiere que saludrenal.com.ar y www apunten a la IP pública de la VM y los puertos 80/443 abiertos.
+www.saludrenal.com.ar {
+	redir https://saludrenal.com.ar{uri} permanent
+}
+
+saludrenal.com.ar {
+	encode zstd gzip
+
+	# Los formularios aceptan CV de hasta 5 MB: se corta todo lo que pase de 6 MB antes de llegar a la app
+	request_body {
+		max_size 6MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Archivos con hash en el nombre (/_astro/*): caché de 1 año, inmutables
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# Imágenes y favicons sin hash: 30 días
+	@static path *.png *.jpg *.jpeg *.webp *.avif *.ico *.svg *.webmanifest
+	header @static Cache-Control "public, max-age=2592000"
+
+	reverse_proxy 127.0.0.1:4321 {
+		# HTML: siempre revalidar (si la app no manda otra cabecera), así los cambios se ven al desplegar
+		header_down ?Cache-Control "no-cache"
+	}
+}

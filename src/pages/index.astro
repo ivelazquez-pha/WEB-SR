@@ -1,0 +1,28 @@
+---
+import { getImage } from 'astro:assets';
+import heroImg from '../assets/img/home/hero-equipo.jpg';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Nosotros from '../components/Nosotros.astro';
+import Servicios from '../components/Servicios.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Contacto from '../components/Contacto.astro';
+import Footer from '../components/Footer.astro';
+import ConfirmacionEnvio from '../components/ConfirmacionEnvio.astro';
+// Preload de la imagen del hero (LCP): mismos widths/sizes que el <Picture> de Hero.astro para que el navegador reutilice el archivo
+const heroPre = await getImage({ src: heroImg, format: 'avif', widths: [577, 1153, 1730, 2136], sizes: '(max-width: 1099px) 100vw, 1153px' });
+---
+<Base>
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroPre.srcSet.attribute} imagesizes="(max-width: 1099px) 100vw, 1153px" fetchpriority="high" />
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <Nosotros />
+    <Servicios />
+    <Ubicacion />
+    <Contacto />
+    <ConfirmacionEnvio id="envio-confirmado" />
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,86 @@
+---
+import { CAMPOS_CONTACTO } from '../data/site';
+
+export interface Campo {
+  name: string;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'file';
+  autocomplete?: string;
+}
+interface Props {
+  id: string;
+  /** id del título que describe el formulario */
+  labelledby?: string;
+  campos?: readonly Campo[];
+  /** Endpoint del servidor: /api/contacto (consulta) o /api/trabajo (CV) */
+  action?: string;
+  /** id del <dialog> de confirmación que se abre al enviar con éxito */
+  okDialog?: string;
+}
+const { id, labelledby, campos = CAMPOS_CONTACTO, action = '/api/contacto', okDialog = 'envio-confirmado' } = Astro.props;
+const conArchivo = campos.some((c) => c.type === 'file');
+---
+<!-- Campos "contacto" de Figma: 630x70, radio 20, pl 32, 4 filas cada 92px; botón "Enviar" 46px más abajo. -->
+<form class="form" id={id} data-form data-ok-dialog={okDialog} method="post" action={action} enctype={conArchivo ? 'multipart/form-data' : undefined} aria-labelledby={labelledby} autocomplete="on">
+  <!-- Trampa anti-bots (honeypot): fuera de pantalla, un humano nunca la completa -->
+  <div class="hp" aria-hidden="true"><label>No completar<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <input type="hidden" name="origen" value={Astro.url.pathname} />
+  {campos.map((c) =>
+    c.type === 'file' ? (
+      <label class="field field--file">
+        <span class="field__input field__text" data-placeholder={c.label}>{c.label}</span>
+        <input class="field__file" type="file" name={c.name} accept=".pdf,.doc,.docx" required />
+      </label>
+    ) : (
+      <label class="field">
+        <span class="sr-only">{c.label}</span>
+        <input class="field__input" type={c.type} name={c.name} placeholder={c.label} autocomplete={c.autocomplete} required />
+      </label>
+    ),
+  )}
+  <button class="btn form__submit" type="submit">Enviar</button>
+  <p class="form__status" data-status role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .form { position: relative; display: flex; flex-direction: column; gap: 22fx; width: 630fx; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .field { display: block; position: relative; }
+  .field__input {
+    display: block; width: 100%; height: 70fx; margin: 0; padding: 10fx 10fx 10fx 32fx;
+    border: 0; border-radius: 20fx; background: #fff; box-shadow: 3fx 4fx 2fx rgba(0, 0, 0, 0.09);
+    font: 300 max(16fx, 16px) / normal var(--font-body); letter-spacing: -0.16fx; color: var(--negro);
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .field__input::placeholder { color: var(--negro); opacity: 1; transition: color .2s ease; }
+  /* Variante2 de "contacto": fondo #2f5198, texto blanco */
+  .field__input:hover, .field__input:focus-visible { background: #2f5198; color: var(--blanco); }
+  .field__input:hover::placeholder, .field__input:focus-visible::placeholder { color: var(--blanco); }
+  .field__input:focus-visible { outline: 2px solid var(--azul-hover); outline-offset: 3px; }
+
+  /* Campo de archivo: el texto hace de botón, el input real queda oculto pero accesible por teclado */
+  .field__text { display: flex; align-items: center; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .field__file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .field--file:hover .field__text, .field--file:focus-within .field__text { background: #2f5198; color: var(--blanco); }
+  .field--file:focus-within .field__text { outline: 2px solid var(--azul-hover); outline-offset: 3px; }
+
+  .form__submit { width: 177fx; height: 53fx; margin-top: 24fx; border: 0; cursor: pointer; }
+  /* Estado del envío: a la derecha del botón, sin afectar el layout del diseño */
+  .form__status {
+    position: absolute; left: 201fx; bottom: 0; height: 53fx; width: 429fx; display: flex; align-items: center;
+    font: 500 max(15fx, 14px) / 1.3 var(--font-body); letter-spacing: -0.15fx; color: var(--negro);
+  }
+  .form__status[data-kind='error'] { color: #b42318; }
+  .form__status[data-kind='ok'] { color: var(--azul); }
+
+  @media (max-width: 1099px) {
+    .form { width: 100%; max-width: 630px; gap: 14px; }
+    .field__input { height: 56px; border-radius: 16px; padding-left: 22px; font-size: 16px; letter-spacing: -0.16px; }
+    .form__submit { width: auto; height: 50px; margin-top: 10px; padding-inline: 32px; align-self: flex-start; }
+    .form__status { position: static; width: auto; height: auto; min-height: 20px; font-size: 15px; }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { Picture } from 'astro:assets';
+import foto from '../assets/img/home/compromiso-autoelevador.jpg';
+import { CAMPOS_CONTACTO } from '../data/site';
+// Sección desde y=5796 hasta y=7453 (footer). Coordenadas Figma - 5796
+---
+<section class="contact" aria-labelledby="compromiso">
+  <div class="frame contact__frame">
+    <div class="contact__img">
+      <Picture
+        src={foto}
+        alt="Autoelevador cargando mercadería frente a un camión de Salud Renal"
+        formats={['avif', 'webp']}
+        widths={[475, 949, 1423, 1898]}
+        sizes="(max-width: 1099px) 100vw, 949px"
+        loading="lazy"
+      />
+    </div>
+    <div class="contact__fade" aria-hidden="true"></div>
+
+    <h2 class="contact__title" id="compromiso">Nuestro compromiso va más allá de cada entrega</h2>
+    <p class="p-lead contact__text"><strong>Acompañamos</strong> a nuestros clientes <strong>antes, durante y después</strong> de cada operación, integrando asesoramiento especializado, soporte técnico y atención personalizada para brindar respuestas a las necesidades del sector sanitario.</p>
+
+    <h3 class="contact__heading" id="contacto">CONTACTANOS</h3>
+
+    <form class="form" id="form-contacto" data-form data-ok-dialog="envio-confirmado" method="post" action="/api/contacto" aria-labelledby="contacto" autocomplete="on">
+      <!-- Trampa anti-bots (honeypot): fuera de pantalla, un humano nunca la completa -->
+      <div class="hp" aria-hidden="true"><label>No completar<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <input type="hidden" name="origen" value={Astro.url.pathname} />
+      {CAMPOS_CONTACTO.map((c) => (
+        <label class="field">
+          <span class="sr-only">{c.label}</span>
+          <input class="field__input" type={c.type} name={c.name} placeholder={c.label} autocomplete={c.autocomplete} required />
+        </label>
+      ))}
+      <button class="btn form__submit" type="submit">Enviar</button>
+      <p class="form__status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .contact__frame { height: 1657fx; }
+
+  /* IMG 1 1: 949x1100 en x=971, y=5833 (37 dentro de la sección). El recorte de Figma ya está aplicado al archivo */
+  .contact__img { position: absolute; left: 971fx; top: 37fx; width: 949fx; height: 1100fx; overflow: hidden; }
+  .contact__img :global(picture), .contact__img :global(img) { display: block; width: 100%; height: 100%; }
+  .contact__img :global(img) { object-fit: cover; }
+  /* Rectangle 1: 1265x1312 en x=220, y=5796, degradé blanco → transparente hacia la derecha */
+  .contact__fade {
+    position: absolute; left: 220fx; top: 0; width: 1265fx; height: 1312fx;
+    background: linear-gradient(-90deg, rgba(255, 255, 255, 0) 0%, #fff 34.615%);
+  }
+
+  .contact__title {
+    position: absolute; left: 124fx; top: 157fx; width: 790fx;
+    font: 700 60fx/65fx var(--font-display); letter-spacing: -0.6fx; color: var(--azul);
+  }
+  .contact__text { position: absolute; left: 124fx; top: 322fx; width: 790fx; }
+  .contact__text strong { font-weight: 700; }
+
+  /* "Frame 11" en x=114,y=6364 con padding 10 */
+  .contact__heading {
+    position: absolute; left: 114fx; top: 568fx; padding: 10fx; scroll-margin-top: 150fx;
+    font: 700 40fx/65fx var(--font-display); letter-spacing: -0.4fx; color: var(--azul); white-space: nowrap;
+  }
+
+  /* Campos "contacto": 630x70, radio 20, pl 32, 4 filas cada 92px desde y=6469; botón en y=6861 */
+  .form { position: absolute; left: 124fx; top: 673fx; width: 630fx; display: flex; flex-direction: column; gap: 22fx; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .field { display: block; }
+  .field__input {
+    display: block; width: 100%; height: 70fx; margin: 0; padding: 10fx 10fx 10fx 32fx;
+    border: 0; border-radius: 20fx; background: #fff; box-shadow: 3fx 4fx 2fx rgba(0, 0, 0, 0.09);
+    font: 300 max(16fx, 16px) / normal var(--font-body); letter-spacing: -0.16fx; color: var(--negro);
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .field__input::placeholder { color: var(--negro); opacity: 1; transition: color .2s ease; }
+  /* Variante2 de "contacto": fondo #2f5198, texto blanco */
+  .field__input:hover, .field__input:focus-visible { background: #2f5198; color: var(--blanco); }
+  .field__input:hover::placeholder, .field__input:focus-visible::placeholder { color: var(--blanco); }
+  .field__input:focus-visible { outline: 2px solid var(--azul-hover); outline-offset: 3px; }
+  .form__submit { width: 177fx; height: 53fx; margin-top: 24fx; border: 0; cursor: pointer; }
+  /* Estado del envío: a la derecha del botón, sin afectar el layout del diseño */
+  .form__status {
+    position: absolute; left: 201fx; bottom: 0; height: 53fx; width: 429fx; display: flex; align-items: center;
+    font: 500 max(15fx, 14px) / 1.3 var(--font-body); letter-spacing: -0.15fx; color: var(--negro);
+  }
+  .form__status[data-kind='error'] { color: #b42318; }
+  .form__status[data-kind='ok'] { color: var(--azul); }
+
+  @media (max-width: 1099px) {
+    .contact__frame { height: auto; padding-top: 56px; padding-bottom: 64px; display: flex; flex-direction: column; align-items: flex-start; }
+    .contact__fade { display: none; }
+    .contact__title, .contact__text, .contact__heading, .form, .contact__img { position: static; width: auto; }
+    .contact__img { order: -1; width: calc(100% + 40px); height: 300px; margin: -56px -20px 28px; }
+    .contact__img :global(img) { object-position: center 40%; }
+    .contact__title { font-size: 36px; line-height: 44px; letter-spacing: -0.36px; }
+    .contact__text { margin-top: 16px; }
+    .contact__heading { margin: 24px 0 0 -10px; font-size: 28px; line-height: 40px; letter-spacing: -0.28px; }
+    .form { width: 100%; max-width: 630px; margin-top: 8px; gap: 14px; }
+    .field__input { height: 56px; border-radius: 16px; padding-left: 22px; font-size: 16px; letter-spacing: -0.16px; }
+    .form__submit { width: auto; height: 50px; margin-top: 10px; padding-inline: 32px; align-self: flex-start; }
+    .form__status { position: static; width: auto; height: auto; min-height: 20px; font-size: 15px; }
+  }
+</style>

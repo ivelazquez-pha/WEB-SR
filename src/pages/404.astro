@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base title="Página no encontrada | Salud Renal" description="La página que buscás no existe." noindex>
+  <Header />
+  <main id="contenido" class="nf">
+    <h1 class="h-section">Página no encontrada</h1>
+    <p class="p-lead">La página que buscás no existe o fue movida.</p>
+    <a class="btn" href="/">Volver al inicio</a>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .nf { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 80px 20px; text-align: center; }
+  .nf .btn { width: auto; padding-inline: 32px; height: 53px; }
+</style>

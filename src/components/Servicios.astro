@@ -1,0 +1,39 @@
+---
+import ServiceCard from './ServiceCard.astro';
+import { SERVICIOS } from '../data/site';
+const SECTION_Y = 2512; // inicio de la caja de servicios (Rectangle 3)
+const BOX_X = 243;
+---
+<section class="services" id="servicios" aria-labelledby="services-title">
+  <div class="frame services__frame">
+    <div class="services__box">
+      <h2 class="h-section services__title" id="services-title">Nuestros Servicios</h2>
+      <div class="services__grid">
+        {SERVICIOS.map((s) => <ServiceCard s={s} left={s.x - BOX_X} top={s.y - SECTION_Y} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Ancla /#servicios ("Volver a servicios"): la caja queda justo debajo del header fijo */
+  .services { position: relative; z-index: 2; scroll-margin-top: 175fx; }
+  .services__frame { height: 2034fx; }
+  /* Rectangle 3: 1429x2034 en x=243 (centrado), radio 40, sombra 0 4 37 */
+  .services__box {
+    position: absolute; left: 243fx; top: 0; width: 1429fx; height: 2034fx;
+    background: #fff; border-radius: 40fx; box-shadow: 0 4fx 37fx rgba(0, 0, 0, 0.25);
+  }
+  .services__title { position: absolute; left: 50%; transform: translateX(-50%); top: 77fx; width: 744fx; text-align: center; margin-left: -0.5fx; }
+
+  @media (max-width: 1099px) {
+    .services { scroll-margin-top: 72px; }
+    .services__frame { height: auto; padding-bottom: 24px; }
+    .services__box { position: relative; left: auto; width: 100%; height: auto; padding: 32px 16px; border-radius: 28px; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.18); }
+    .services__title { position: static; transform: none; width: auto; }
+    .services__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  }
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .services__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

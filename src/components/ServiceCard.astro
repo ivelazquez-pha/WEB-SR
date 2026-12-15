@@ -1,0 +1,72 @@
+---
+import { Picture } from 'astro:assets';
+import type { Servicio } from '../data/site';
+
+interface Props { s: Servicio; left: number; top: number }
+const { s, left, top } = Astro.props;
+const [dt, dr, db] = s.desc_inset;
+const [tt, tb] = s.titleInset ?? [61.64, 24.24];
+const name = s.title.join('').replace(/\s+/g, ' ').trim();
+---
+<article
+  class="card"
+  id={`servicio-${s.id}`}
+  style={`--x:${left};--y:${top};--tt:${tt}%;--tb:${tb}%;--tr:${s.titleRight ?? 13.75}%;--dt:${dt}%;--dr:${dr}%;--db:${db}%`}
+  tabindex="0"
+>
+  <div class="card__media">
+    <Picture src={s.img} alt={s.alt} formats={['avif', 'webp']} widths={[349, 524, 698]} sizes="(max-width: 1099px) 50vw, 349px" class="card__img" />
+    <div class="card__shade" aria-hidden="true"></div>
+  </div>
+  <h3 class="card__title"><span>{s.title.map((l, i) => (i < s.title.length - 1 ? <>{l}<br /></> : l))}</span></h3>
+  <p class="card__desc">{s.desc}</p>
+  <a class="card__more" href={s.href} aria-label={`Ver más sobre ${name}`}>ver más</a>
+</article>
+
+<style>
+  /* Instancia 349x524, radio 31, drop-shadow 0 4 2 rgba(0,0,0,.25) */
+  .card {
+    position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y));
+    width: 349fx; height: 524fx;
+    filter: drop-shadow(0 4fx 2fx rgba(0, 0, 0, 0.25));
+    outline-offset: 4px;
+  }
+  .card__media { position: absolute; inset: 0; border-radius: 31fx; overflow: hidden; }
+  .card__media :global(picture), .card__media :global(img) { display: block; width: 100%; height: 100%; }
+  .card__media :global(img) { object-fit: cover; }
+  .card__shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); border-radius: 31fx; }
+
+  /* Textos del estado "Variante2" (hover) */
+  .card__title, .card__desc, .card__more { position: absolute; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .card__title {
+    inset: var(--tt) var(--tr) var(--tb) 10.03%;
+    font: 700 40fx/40fx var(--font-body); letter-spacing: -0.4fx;
+  }
+  .card__desc {
+    inset: var(--dt) var(--dr) var(--db) 10.03%;
+    font: 400 14fx/16fx var(--font-body); letter-spacing: -0.14fx;
+  }
+  .card__more {
+    inset: 89.5% 70.2% 7.44% 10.03%;
+    font: 700 18fx/16fx var(--font-body); letter-spacing: -0.18fx; white-space: nowrap;
+    text-decoration: underline; text-underline-position: from-font;
+  }
+
+  .card__shade, .card__title, .card__desc, .card__more { opacity: 0; transition: opacity .3s var(--ease); }
+  .card:hover :is(.card__shade, .card__title, .card__desc, .card__more),
+  .card:focus-within :is(.card__shade, .card__title, .card__desc, .card__more) { opacity: 1; }
+
+  /* En pantallas táctiles el contenido se muestra siempre */
+  @media (hover: none) {
+    .card__shade, .card__title, .card__desc, .card__more { opacity: 1; }
+  }
+
+  @media (max-width: 1099px) {
+    .card { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 349 / 524; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25)); }
+    .card__media, .card__shade { border-radius: 24px; }
+    .card__title { inset: auto 8% 30% 8%; font-size: clamp(20px, 5vw, 32px); line-height: 1.05; letter-spacing: -0.01em; }
+    .card__desc { inset: auto 8% 14% 8%; font-size: 13px; line-height: 15px; }
+    .card__more { inset: auto auto 5% 8%; font-size: 15px; }
+    .card__shade { background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.1) 60%); }
+  }
+</style>
