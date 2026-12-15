@@ -38,8 +38,11 @@ export interface MailData {
   cv?: { nombre: string; bytes: Buffer } | null;
 }
 
-export async function enviarMail(d: MailData): Promise<void> {
+/** Devuelve false si no hay ninguna casilla destino configurada para esta consulta (no se envía nada). */
+export async function enviarMail(d: MailData): Promise<boolean> {
   const c = config();
+  const dest = c.destinos(d.tipo, d.origen);
+  if (dest.to.length === 0) return false;
   const esCv = d.tipo === 'trabajo';
   const asunto = `${esCv ? 'Nuevo CV' : 'Nueva consulta web'} - ${d.nombre}`.slice(0, 150);
   const filas: [string, string][] = [
@@ -61,11 +64,14 @@ ${d.cv ? `<p>El CV viene adjunto (${esc(d.cv.nombre)}).</p>` : ''}
 
   await getTransporter().sendMail({
     from: c.mailFrom,
-    to: c.mailTo,
+    to: dest.to,
+    bcc: dest.bcc.length ? dest.bcc : undefined,
     replyTo: { name: d.nombre.replace(/[<>"]/g, ''), address: d.email },
     subject: asunto,
     text,
     html,
     attachments: d.cv ? [{ filename: d.cv.nombre, content: d.cv.bytes }] : undefined,
   });
+  console.info(`[formularios] consulta #${d.id} enviada por mail (${dest.regla}) a ${dest.to.length} casilla(s)`);
+  return true;
 }

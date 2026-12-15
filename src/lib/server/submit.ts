@@ -96,10 +96,10 @@ export async function procesar(ctx: Ctx, tipo: Tipo): Promise<Response> {
   // La consulta ya está a salvo en la base. Si el mail falla, se registra y igual se responde éxito.
   if (!c.mailEnabled) {
     setMailEstado(id, 'no_configurado');
-    console.warn(`[formularios] consulta #${id} guardada pero el mail no está configurado (SMTP_HOST / MAIL_TO).`);
+    console.warn(`[formularios] consulta #${id} guardada pero el mail no está configurado (SMTP_HOST).`);
   } else {
     try {
-      await enviarMail({
+      const enviado = await enviarMail({
         id,
         tipo,
         nombre: datos.nombre,
@@ -109,7 +109,11 @@ export async function procesar(ctx: Ctx, tipo: Tipo): Promise<Response> {
         origen: datos.origen || null,
         cv: cv ? { nombre: cv.nombreOriginal, bytes: cv.bytes } : null,
       });
-      setMailEstado(id, 'enviado');
+      if (enviado) setMailEstado(id, 'enviado');
+      else {
+        setMailEstado(id, 'no_configurado');
+        console.warn(`[formularios] consulta #${id} guardada pero no hay casilla destino (MAIL_TO / MAIL_TO_*).`);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(`[formularios] consulta #${id} guardada pero falló el envío del mail:`, msg);
